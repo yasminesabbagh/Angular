@@ -1,0 +1,100 @@
+<div class="details-page">
+  <div *ngIf="loading" class="loading">
+    <p>⏳ Chargement des détails...</p>
+  </div>
+
+  <div *ngIf="suggestion && !loading" class="details-card">
+    <!-- View Mode -->
+    <div *ngIf="!isEditing" class="view-mode">
+      <div class="card-header">
+        <h2 class="title">{{ suggestion.title }}</h2>
+        <div class="meta">
+          <span class="category">🏷️ {{ suggestion.category }}</span>
+          <span class="date">{{ suggestion.date | date:'longDate' }}</span>
+          <span class="status" [ngClass]="{
+            'accepted': suggestion.status === 'acceptee',
+            'refused': suggestion.status === 'refusee',
+            'pending': suggestion.status === 'en_attente'
+          }">{{ suggestion.status }}</span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <p class="description">{{ suggestion.description }}</p>
+        <div class="stats">
+          <span class="likes">👍 {{ suggestion.nbLikes || 0 }} J'aime</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="left-actions">
+          <button class="btn btn-secondary" (click)="back()">⬅️ Retour</button>
+        </div>
+        <div class="right-actions">
+          <button class="btn btn-primary" (click)="toggleEdit()">✏️ Modifier</button>
+          <button class="btn btn-danger" (click)="delete()">🗑️ Supprimer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Mode -->
+    <div *ngIf="isEditing" class="edit-mode">
+      <div class="card-header">
+        <h2 class="title">Modifier la suggestion</h2>
+      </div>
+
+      <form [formGroup]="editForm" class="edit-form">
+        <div class="field">
+          <label>Titre</label>
+          <input formControlName="title" placeholder="Entrez le titre" />
+          <div class="error" *ngIf="f['title'].touched && f['title'].invalid">
+            <div *ngIf="f['title'].errors?.['required']">Le titre est requis.</div>
+            <div *ngIf="f['title'].errors?.['minlength']">Le titre doit contenir au moins 5 caractères.</div>
+            <div *ngIf="f['title'].errors?.['pattern']">Le titre doit commencer par une majuscule.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Catégorie</label>
+          <select formControlName="category">
+            <option value="">-- Sélectionnez --</option>
+            <option *ngFor="let c of categories" [value]="c">{{ c }}</option>
+          </select>
+          <div class="error" *ngIf="f['category'].touched && f['category'].invalid">
+            <div *ngIf="f['category'].errors?.['required']">La catégorie est requise.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Description</label>
+          <textarea formControlName="description" placeholder="Décrivez en détail..."></textarea>
+          <div class="error" *ngIf="f['description'].touched && f['description'].invalid">
+            <div *ngIf="f['description'].errors?.['required']">La description est requise.</div>
+            <div *ngIf="f['description'].errors?.['minlength']">Au minimum 30 caractères.</div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Statut</label>
+          <div class="status-display">{{ suggestion.status }}</div>
+          <small class="info-text">ℹ️ Le statut sera réinitialisé à "En attente" après la modification pour révision</small>
+        </div>
+
+        <div class="card-footer">
+          <div class="left-actions">
+            <button class="btn btn-secondary" type="button" (click)="toggleEdit()">❌ Annuler</button>
+          </div>
+          <div class="right-actions">
+            <button class="btn btn-primary" type="button" (click)="saveChanges()" [disabled]="editForm.invalid">💾 Enregistrer</button>
+            <button class="btn btn-danger" type="button" (click)="delete()">🗑️ Supprimer</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="!suggestion && !loading" class="not-found">
+    <p>❌ Suggestion non trouvée.</p>
+    <p><button class="btn btn-secondary" (click)="back()">⬅️ Retour</button></p>
+  </div>
+</div>

@@ -1,0 +1,69 @@
+<div class="page-container">
+	<div class="panel">
+		<div class="panel-header">
+			<h2>💡 Gestion des Suggestions</h2>
+			<div class="search">
+				<input type="text" placeholder="🔍 Rechercher une suggestion..." [(ngModel)]="searchTerm" />
+			</div>
+		</div>
+
+		<div class="suggestions">
+			<div *ngIf="errorMsg" class="error-message">❌ {{ errorMsg }}</div>
+			<div *ngIf="loading" class="loading">⏳ Chargement des suggestions...</div>
+			<div *ngIf="!loading && suggestions.length === 0" class="empty">
+				<p>📭 Aucune suggestion disponible.</p>
+				<button (click)="loadSuggestions()">🔄 Rafraîchir</button>
+			</div>
+			<div *ngFor="let s of filteredSuggestions" class="suggestion-card">
+				<div class="card-top">
+					<div class="title">
+						<h3>{{ s.title }}</h3>
+						<a class="category">{{ s.category }}</a>
+					</div>
+					<div class="badge-group">
+						<span class="status-badge" [ngClass]="{
+							'accepted': s.status === 'acceptee',
+							'refused': s.status === 'refusee',
+							'pending': s.status === 'en_attente'
+						}">{{ s.status }}</span>
+					</div>
+				</div>
+
+				<div class="meta">
+					<span class="date">📅 {{ s.date | date:'dd MMM yyyy' }}</span>
+				</div>
+
+				<p class="description">{{ s.description }}</p>
+
+				<div class="card-actions">
+					<div class="left-actions">
+						<button class="like" *ngIf="s.status !== 'refusee'" (click)="like(s)">
+							<span class="emoji">👍</span>
+							<span class="label">Like</span>
+							<span class="count">{{ s.nbLikes || 0 }}</span>
+						</button>
+
+						<button class="fav" *ngIf="s.status !== 'refusee'" (click)="toggleFavorite(s)">
+							<span class="emoji">{{ s.isFavorite ? '⭐' : '☆' }}</span>
+							<span>{{ s.isFavorite ? 'Retirer' : 'Ajouter' }}</span>
+						</button>
+					</div>
+					<div class="right-actions">
+						<button class="details" [routerLink]="[s.id]">👁️ Voir</button>
+						<button class="delete" (click)="deleteSuggestion(s.id)">🗑️ Supprimer</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="list-actions">
+			<button class="add-suggestion" routerLink="new">➕ Nouvelle suggestion</button>
+		</div>
+		<div class="favorites" *ngIf="favorites.length">
+			<h4>⭐ Vos Favoris ({{ favorites.length }})</h4>
+			<ul>
+				<li *ngFor="let f of favorites">{{ f.title }} <small>({{ f.category }})</small></li>
+			</ul>
+		</div>
+	</div>
+</div>
